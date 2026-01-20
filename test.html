@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do Manager Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #D6E5FF;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #C0D5FF;
+        }
+        pre {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border-left: 3px solid #D6E5FF;
+        }
+        .success {
+            color: #51CF66;
+            font-weight: bold;
+        }
+        .error {
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>📝 To-Do Manager 테스트</h1>
+
+    <div class="section">
+        <h2>로컬 스토리지 상태</h2>
+        <button onclick="checkLocalStorage()">로컬 스토리지 확인</button>
+        <div id="storageStatus"></div>
+    </div>
+
+    <div class="section">
+        <h2>테스트 데이터 추가</h2>
+        <button onclick="addTestTodo()">테스트 할일 추가</button>
+        <button onclick="clearData()">모든 데이터 삭제</button>
+        <div id="testResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>디버깅 정보</h2>
+        <button onclick="checkDateUtils()">날짜 유틸리티 확인</button>
+        <div id="debugInfo"></div>
+    </div>
+
+    <script>
+        function checkLocalStorage() {
+            const result = document.getElementById('storageStatus');
+            try {
+                const todos = localStorage.getItem('todos');
+                const folders = localStorage.getItem('folders');
+                
+                let html = '<h3>저장된 데이터:</h3>';
+                html += '<p><strong>할일 (todos):</strong></p>';
+                html += '<pre>' + (todos ? JSON.stringify(JSON.parse(todos), null, 2) : '데이터 없음') + '</pre>';
+                html += '<p><strong>폴더 (folders):</strong></p>';
+                html += '<pre>' + (folders ? JSON.stringify(JSON.parse(folders), null, 2) : '데이터 없음') + '</pre>';
+                
+                result.innerHTML = html;
+            } catch (e) {
+                result.innerHTML = '<p class="error">에러: ' + e.message + '</p>';
+            }
+        }
+
+        function addTestTodo() {
+            const result = document.getElementById('testResult');
+            try {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                const todayStr = `${year}-${month}-${day}`;
+
+                const newTodo = {
+                    id: Date.now().toString(),
+                    title: '테스트 할일',
+                    note: '이것은 테스트 할일입니다',
+                    dueDate: todayStr,
+                    dueTime: '14:00',
+                    folderId: 'work',
+                    completed: false,
+                    createdAt: Date.now()
+                };
+
+                const existingTodos = localStorage.getItem('todos');
+                const todos = existingTodos ? JSON.parse(existingTodos) : [];
+                todos.unshift(newTodo);
+                
+                localStorage.setItem('todos', JSON.stringify(todos));
+                
+                result.innerHTML = '<p class="success">✓ 테스트 할일이 추가되었습니다!</p>';
+                result.innerHTML += '<pre>' + JSON.stringify(newTodo, null, 2) + '</pre>';
+                result.innerHTML += '<p>앱을 새로고침하면 할일이 표시됩니다.</p>';
+            } catch (e) {
+                result.innerHTML = '<p class="error">에러: ' + e.message + '</p>';
+            }
+        }
+
+        function clearData() {
+            if (confirm('정말로 모든 데이터를 삭제하시겠습니까?')) {
+                localStorage.removeItem('todos');
+                localStorage.removeItem('folders');
+                document.getElementById('testResult').innerHTML = '<p class="success">✓ 모든 데이터가 삭제되었습니다</p>';
+            }
+        }
+
+        function checkDateUtils() {
+            const result = document.getElementById('debugInfo');
+            try {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                const todayStr = `${year}-${month}-${day}`;
+
+                let html = '<h3>현재 날짜/시간 정보:</h3>';
+                html += '<pre>';
+                html += '현재 시간: ' + today.toString() + '\n';
+                html += '로컬 날짜 문자열: ' + todayStr + '\n';
+                html += 'getTime(): ' + today.getTime() + '\n';
+                html += 'getDay(): ' + today.getDay() + ' (0=일요일, 1=월요일)\n';
+                html += '</pre>';
+
+                result.innerHTML = html;
+            } catch (e) {
+                result.innerHTML = '<p class="error">에러: ' + e.message + '</p>';
+            }
+        }
+
+        // 페이지 로드 시 자동으로 상태 확인
+        window.onload = function() {
+            checkLocalStorage();
+            checkDateUtils();
+        };
+    </script>
+</body>
+</html>
